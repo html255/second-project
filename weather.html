@@ -1,0 +1,341 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather App</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #101b35, #294e78, #527da0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: white;
+}
+
+.container {
+    width: 100%;
+    max-width: 430px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 25px;
+    padding: 28px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.25);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 28px;
+}
+
+.search {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 25px;
+}
+
+.search input {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    outline: none;
+    border-radius: 12px;
+    font-size: 15px;
+}
+
+.search button {
+    padding: 12px 17px;
+    border: none;
+    border-radius: 12px;
+    background: #38bdf8;
+    color: #082f49;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.search button:hover {
+    background: #7dd3fc;
+}
+
+.location {
+    text-align: center;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.date {
+    text-align: center;
+    margin-top: 8px;
+    color: #dbeafe;
+    font-size: 14px;
+}
+
+.weather-icon {
+    display: block;
+    width: 130px;
+    height: 130px;
+    margin: 10px auto;
+}
+
+.temperature {
+    text-align: center;
+    font-size: 65px;
+    font-weight: bold;
+}
+
+.description {
+    text-align: center;
+    text-transform: capitalize;
+    font-size: 18px;
+    margin-top: 5px;
+    color: #e0f2fe;
+}
+
+.feels {
+    text-align: center;
+    margin-top: 10px;
+    color: #dbeafe;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.detail-box {
+    background: rgba(255,255,255,0.12);
+    border-radius: 15px;
+    padding: 18px 10px;
+    text-align: center;
+}
+
+.detail-box .emoji {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.detail-box p {
+    font-size: 13px;
+    color: #dbeafe;
+    margin-bottom: 7px;
+}
+
+.detail-box h3 {
+    font-size: 19px;
+}
+
+.status {
+    text-align: center;
+    margin-top: 20px;
+    color: #fde68a;
+    font-size: 14px;
+    min-height: 18px;
+}
+
+.refresh {
+    width: 100%;
+    margin-top: 20px;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #1e3a5f;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.refresh:hover {
+    background: #dbeafe;
+}
+
+@media(max-width:400px) {
+    .container {
+        padding: 20px;
+    }
+
+    .temperature {
+        font-size: 55px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🌤 Weather App</h1>
+
+    <div class="search">
+        <input
+            type="text"
+            id="cityInput"
+            placeholder="Enter city name..."
+            value="Chennai"
+        >
+        <button onclick="getWeather()">Search</button>
+    </div>
+
+    <div id="weatherData" hidden>
+
+        <div class="location" id="city"></div>
+        <div class="date" id="date"></div>
+
+        <img id="weatherIcon" class="weather-icon" src="" alt="Weather icon">
+
+        <div class="temperature" id="temperature"></div>
+
+        <div class="description" id="description"></div>
+
+        <div class="feels" id="feels"></div>
+
+        <div class="details">
+
+            <div class="detail-box">
+                <div class="emoji">💧</div>
+                <p>Humidity</p>
+                <h3 id="humidity"></h3>
+            </div>
+
+            <div class="detail-box">
+                <div class="emoji">💨</div>
+                <p>Wind Speed</p>
+                <h3 id="wind"></h3>
+            </div>
+
+            <div class="detail-box">
+                <div class="emoji">🌡️</div>
+                <p>Pressure</p>
+                <h3 id="pressure"></h3>
+            </div>
+
+            <div class="detail-box">
+                <div class="emoji">☁️</div>
+                <p>Cloudiness</p>
+                <h3 id="clouds"></h3>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <button class="refresh" onclick="getWeather()">
+        🔄 Refresh Weather
+    </button>
+
+</div>
+
+<script>
+
+// Your OpenWeatherMap API key
+const API_KEY = "6e8f1302ef070d89e9781e28006f2ea1";
+
+async function getWeather() {
+
+    const cityInput = document.getElementById("cityInput");
+    const cityName = cityInput.value.trim();
+
+    const status = document.getElementById("status");
+    const weatherData = document.getElementById("weatherData");
+
+    if (!cityName) {
+        status.innerText = "Please enter a city name!";
+        return;
+    }
+
+    status.innerText = "Loading weather...";
+    weatherData.hidden = true;
+
+    try {
+
+        const url =
+            `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(cityName)}&appid=${API_KEY}&units=metric`;
+
+        const response = await fetch(url);
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to get weather");
+        }
+
+        // City and date
+        document.getElementById("city").innerText =
+            `${data.name}, ${data.sys.country}`;
+
+        document.getElementById("date").innerText =
+            new Date().toLocaleString();
+
+        // Temperature
+        document.getElementById("temperature").innerText =
+            Math.round(data.main.temp) + "°C";
+
+        // Weather description
+        document.getElementById("description").innerText =
+            data.weather[0].description;
+
+        // Weather icon
+        document.getElementById("weatherIcon").src =
+            `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+
+        // Feels like
+        document.getElementById("feels").innerText =
+            `Feels like ${Math.round(data.main.feels_like)}°C`;
+
+        // Weather details
+        document.getElementById("humidity").innerText =
+            data.main.humidity + "%";
+
+        document.getElementById("wind").innerText =
+            data.wind.speed + " m/s";
+
+        document.getElementById("pressure").innerText =
+            data.main.pressure + " hPa";
+
+        document.getElementById("clouds").innerText =
+            data.clouds.all + "%";
+
+        weatherData.hidden = false;
+        status.innerText = "Weather updated successfully!";
+
+    } catch (error) {
+
+        status.innerText = "⚠️ " + error.message;
+
+    }
+}
+
+// Search when Enter is pressed
+document.getElementById("cityInput")
+    .addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+            getWeather();
+        }
+
+    });
+
+// Load initial city weather
+getWeather();
+
+</script>
+
+</body>
+</html>
